@@ -43,15 +43,32 @@ Win32 消息线程 ──Probe──▶ I/O 线程 ──NewText/NewImage──�
                                                               └──SaveCommand──▶ 保存线程(防抖) ──▶ JSON
 ```
 
+## 中文字体（重要）
+
+egui 自带的默认字体（Ubuntu-Light / NotoEmoji / emoji-icon-font / Hack）**都不含汉字字形**，
+若不做处理，本程序的中文界面会整体显示为方框（tofu）。
+
+`src/font.rs` 用两层方案解决：
+
+1. **运行时加载系统中文字体** —— 探测 `%WINDIR%\Fonts` 下的常见中文字体
+   （`msyh.ttc` / `simhei.ttf` / `simsun.ttc` / `NotoSansSC` …），零体积成本，
+   且能显示用户复制的**任意**汉字；
+2. **内嵌中文子集兜底** —— 内嵌 wqy-microhei 的 GB2312 一级汉字子集（3987 字），
+   系统没有中文字体时仍然不豆腐块。
+
+同时把 egui 的 `default_fonts` 换成 4 套子集字体（Ubuntu-Light / Hack / emoji-icon / NotoEmoji），
+比 egui 默认全量省约 1.28 MB。
+
 ## 技术栈
 
 | 用途 | 库 |
 | --- | --- |
-| GUI | `eframe` / `egui` 0.31 |
+| GUI | `eframe` / `egui` 0.31（关闭默认字体与 accesskit，改用自带子集字体） |
 | 剪贴板读写 | `arboard` 3 |
 | 图片编解码 | `image` 0.25（PNG，Fast 压缩） |
 | 系统托盘 / 热键 / 剪贴板监听 / 注册表 | `windows-sys` 0.59（原生 Win32 API） |
 | 序列化 / 时间 / 路径 | `serde_json` / `chrono` / `dirs` |
+| 打开链接 | Win32 `ShellExecuteW`（`vendor/egui-winit` 去掉了 `webbrowser` 依赖） |
 
 ## 构建
 

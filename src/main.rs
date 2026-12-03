@@ -1,6 +1,11 @@
+// GUI 子系统：避免在没有控制台的环境下附带一个控制台窗口，
+// 也避免 stdout 写入失败。
+#![windows_subsystem = "windows"]
+
 mod app;
 mod clipboard;
 mod event;
+mod font;
 mod model;
 mod storage;
 #[cfg(windows)]
@@ -46,6 +51,9 @@ fn main() -> eframe::Result<()> {
         "剪贴板管理器",
         options,
         Box::new(move |cc| {
+            // 安装中文字体：egui 默认字体不含汉字，不装的话整个界面是方框。
+            font::install(&cc.egui_ctx);
+
             // Win32 消息线程：托盘 + 热键 + 剪贴板更新监听（用真正的 egui Context）
             #[cfg(windows)]
             tray::spawn_tray(
