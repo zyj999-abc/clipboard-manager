@@ -5,7 +5,9 @@ edition = "2021"
 description = "A lightweight Windows clipboard manager with text & image history, written in Rust"
 
 [dependencies]
-eframe = "0.31"
+eframe = { version = "0.31", default-features = false, features = ["glow"] }
+# egui 单独声明并关闭 default_fonts：改用自带的子集字体（见 src/font.rs）
+egui = { version = "0.31", default-features = false }
 arboard = "3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -28,5 +30,11 @@ windows-sys = { version = "0.59", features = [
 [profile.release]
 opt-level = 3
 lto = true
+codegen-units = 1
 strip = true
 panic = "abort"
+
+# 本地打补丁的 egui-winit：移除 webbrowser 依赖（它会引入 url -> idna -> ICU 全链，
+# 对本程序毫无价值），open_url_in_browser 改为直接调用 Win32 ShellExecuteW。
+[patch.crates-io]
+egui-winit = { path = "vendor/egui-winit" }
